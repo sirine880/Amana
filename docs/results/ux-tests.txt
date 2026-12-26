@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- amana/.venv/bin/python3
+rootdir: amana
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 4 items
+
+tests_ux/test_journey.py::test_visitor_reads_the_register PASSED         [ 25%]
+tests_ux/test_journey.py::test_pages_fit_a_phone PASSED                  [ 50%]
+tests_ux/test_journey.py::test_full_story PASSED                         [ 75%]
+tests_ux/test_journey.py::test_api_documentation_opens PASSED            [100%]
+
+============================== 4 passed in 13.86s ==============================

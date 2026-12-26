@@ -1,0 +1,231 @@
+newman
+
+Amana API
+
+❏ 1 Accounts and login
+↳ Register
+  POST http://127.0.0.1:5000/api/v1/users [201 CREATED, 416B, 91ms]
+  ✓  status is 201
+  ✓  account is not approved
+  ✓  password is not returned
+
+↳ Register with the same email
+  POST http://127.0.0.1:5000/api/v1/users [409 CONFLICT, 359B, 64ms]
+  ✓  status is 409
+
+↳ Log in as influencer
+  POST http://127.0.0.1:5000/api/v1/oauth/token [200 OK, 1.02kB, 66ms]
+  ✓  status is 200
+  ✓  it is a bearer token
+
+↳ Log in with a wrong password
+  POST http://127.0.0.1:5000/api/v1/oauth/token [400 BAD REQUEST, 347B, 61ms]
+  ✓  status is 400
+  ✓  error is invalid_grant
+
+↳ Refresh the token
+  POST http://127.0.0.1:5000/api/v1/oauth/token [200 OK, 677B, 5ms]
+  ✓  status is 200
+
+↳ Log in as verifier
+  POST http://127.0.0.1:5000/api/v1/oauth/token [200 OK, 1.02kB, 64ms]
+  ✓  status is 200
+
+↳ Log in as association
+  POST http://127.0.0.1:5000/api/v1/oauth/token [200 OK, 1.02kB, 63ms]
+  ✓  status is 200
+
+↳ Log in as agent
+  POST http://127.0.0.1:5000/api/v1/oauth/token [200 OK, 684B, 2ms]
+  ✓  status is 200
+
+↳ My account without a token
+  GET http://127.0.0.1:5000/api/v1/users/me [401 UNAUTHORIZED, 390B, 3ms]
+  ✓  status is 401
+
+↳ My account
+  GET http://127.0.0.1:5000/api/v1/users/me [200 OK, 411B, 4ms]
+  ✓  status is 200
+
+↳ Association account
+  GET http://127.0.0.1:5000/api/v1/users/me [200 OK, 416B, 3ms]
+  ✓  status is 200
+
+↳ Approve as influencer
+  PUT http://127.0.0.1:5000/api/v1/users/6/approval [403 FORBIDDEN, 370B, 3ms]
+  ✓  status is 403
+
+↳ Approve as verifier
+  PUT http://127.0.0.1:5000/api/v1/users/6/approval [200 OK, 410B, 6ms]
+  ✓  status is 200
+  ✓  account is approved
+
+❏ 2 Beneficiaries (CRUD)
+↳ Create
+  POST http://127.0.0.1:5000/api/v1/beneficiaries [201 CREATED, 346B, 7ms]
+  ✓  status is 201
+
+↳ Create a person without consent
+  POST http://127.0.0.1:5000/api/v1/beneficiaries [422 UNPROCESSABLE ENTITY, 440B, 3ms]
+  ✓  status is 422
+
+↳ List
+  GET http://127.0.0.1:5000/api/v1/beneficiaries [200 OK, 343B, 4ms]
+  ✓  status is 200
+
+↳ Read
+  GET http://127.0.0.1:5000/api/v1/beneficiaries/5 [200 OK, 341B, 4ms]
+  ✓  status is 200
+
+↳ Update
+  PUT http://127.0.0.1:5000/api/v1/beneficiaries/5 [200 OK, 349B, 7ms]
+  ✓  status is 200
+
+↳ Create another
+  POST http://127.0.0.1:5000/api/v1/beneficiaries [201 CREATED, 344B, 5ms]
+  ✓  status is 201
+
+↳ Delete
+  DELETE http://127.0.0.1:5000/api/v1/beneficiaries/6 [204 NO CONTENT, 253B, 5ms]
+  ✓  status is 204
+
+↳ Read after delete
+  GET http://127.0.0.1:5000/api/v1/beneficiaries/6 [404 NOT FOUND, 341B, 3ms]
+  ✓  status is 404
+
+❏ 3 Campaigns
+↳ Create a draft
+  POST http://127.0.0.1:5000/api/v1/campaigns [201 CREATED, 1.09kB, 19ms]
+  ✓  status is 201
+  ✓  it is a draft
+
+↳ Read the draft as a visitor
+  GET http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP [404 NOT FOUND, 338B, 4ms]
+  ✓  status is 404
+
+↳ Publish
+  PUT http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/publication [200 OK, 1.12kB, 15ms]
+  ✓  status is 200
+  ✓  it is collecting
+
+↳ Publish again
+  PUT http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/publication [200 OK, 1.12kB, 8ms]
+  ✓  status is 200
+
+↳ Change the goal after publication
+  PUT http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP [409 CONFLICT, 357B, 5ms]
+  ✓  status is 409
+
+↳ Change the title
+  PUT http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP [200 OK, 1.14kB, 11ms]
+  ✓  status is 200
+
+↳ Delete after publication
+  DELETE http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP [409 CONFLICT, 376B, 6ms]
+  ✓  status is 409
+
+↳ Search
+  GET http://127.0.0.1:5000/api/v1/campaigns?q=heating&status=collecting [200 OK, 1.18kB, 21ms]
+  ✓  status is 200
+  ✓  something is found
+
+↳ QR code
+  GET http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/qr [200 OK, 1.93kB, 6ms]
+  ✓  status is 200
+  ✓  it is an SVG
+
+❏ 4 Money and receipts
+↳ Declare money collected
+  POST http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/collections [201 CREATED, 408B, 11ms]
+  ✓  status is 201
+
+↳ Confirm as the association
+  PUT http://127.0.0.1:5000/api/v1/collections/5/confirmation [200 OK, 433B, 11ms]
+  ✓  status is 200
+
+↳ Spend more than was collected
+  POST http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/expenses [409 CONFLICT, 381B, 6ms]
+  ✓  status is 409
+
+↳ Declare an expense
+  POST http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/expenses [201 CREATED, 458B, 12ms]
+  ✓  status is 201
+
+↳ Attach the receipt
+  POST http://127.0.0.1:5000/api/v1/expenses/9/receipts (node:31132) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[201 CREATED, 732B, 21ms]
+  ✓  status is 201
+
+↳ Open the receipt as a visitor
+  GET http://127.0.0.1:5000/api/v1/receipts/8/file [401 UNAUTHORIZED, 390B, 2ms]
+  ✓  status is 401
+
+↳ See the agent's queue
+  GET http://127.0.0.1:5000/api/v1/checks [200 OK, 625B, 6ms]
+  ✓  status is 200
+  ✓  the new receipt is waiting
+
+↳ Send the agent's reading
+  PUT http://127.0.0.1:5000/api/v1/checks/3/reading [200 OK, 670B, 11ms]
+  ✓  status is 200
+  ✓  the difference is flagged
+
+↳ Decide as the agent
+  PUT http://127.0.0.1:5000/api/v1/receipts/8/review [403 FORBIDDEN, 365B, 2ms]
+  ✓  status is 403
+
+↳ Reject as the verifier
+  PUT http://127.0.0.1:5000/api/v1/receipts/8/review [200 OK, 951B, 13ms]
+  ✓  status is 200
+
+↳ Reply
+  PUT http://127.0.0.1:5000/api/v1/receipts/8/reply [200 OK, 995B, 10ms]
+  ✓  status is 200
+
+↳ Correct the expense
+  PUT http://127.0.0.1:5000/api/v1/expenses/9 [200 OK, 627B, 10ms]
+  ✓  status is 200
+
+↳ Attach the receipt again
+  POST http://127.0.0.1:5000/api/v1/expenses/9/receipts [201 CREATED, 732B, 12ms]
+  ✓  status is 201
+
+↳ Accept as the verifier
+  PUT http://127.0.0.1:5000/api/v1/receipts/9/review [200 OK, 758B, 10ms]
+  ✓  status is 200
+
+↳ Read the totals
+  GET http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP [200 OK, 1.16kB, 5ms]
+  ✓  status is 200
+  ✓  400 TND are proven
+  ✓  100 TND lack proof
+
+↳ Read the history
+  GET http://127.0.0.1:5000/api/v1/campaigns/39ZCAWFP/history [200 OK, 4.17kB, 5ms]
+  ✓  status is 200
+  ✓  the chain is intact
+
+↳ Totals of the register
+  GET http://127.0.0.1:5000/api/v1/stats [200 OK, 411B, 9ms]
+  ✓  status is 200
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               47 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               47 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               61 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1244ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 20.55kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 15ms [min: 2ms, max: 91ms, s.d.: 21ms] │
+└───────────────────────────────────────────────────────────────┘

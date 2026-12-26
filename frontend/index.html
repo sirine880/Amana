@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amana</title>
+  <meta name="description" content="Amana shows what happened to the money after a public donation appeal.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="top"></header>
+  <main id="main">
+    <section class="hero">
+      <h1>What happened to the money?</h1>
+      <p>Look up a donation appeal. See what was collected, what was spent, and which receipts prove it.</p>
+      <form id="search" role="search">
+        <label class="hidden" for="q">Campaign, organiser or code</label>
+        <input id="q" name="q" type="search" placeholder="Campaign, organiser or code">
+        <button>Search</button>
+      </form>
+    </section>
+    <section aria-labelledby="register">
+      <div class="heading">
+        <h2 id="register">Public register</h2>
+        <label>Show <select id="status"></select></label>
+      </div>
+      <p id="summary" class="quiet" aria-live="polite"></p>
+      <div id="list" class="rows"></div>
+      <nav id="pages" class="buttons" aria-label="Pages"></nav>
+    </section>
+  </main>
+  <footer id="bottom"></footer>
+  <noscript>This page needs JavaScript. The same data is available from the API at /docs.</noscript>
+  <script type="module" src="/static/js/home.js"></script>
+</body>
+</html>
