@@ -1,0 +1,28 @@
+# Render reads this file and creates the web service and its database.
+services:
+  - type: web
+    name: amana
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app wsgi amana prepare && gunicorn wsgi:app --workers 2
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: amana-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: AGENT_CLIENT_SECRET
+        generateValue: true
+      - key: DEMO_MODE
+        value: "1"
+      - key: DEMO_PASSWORD
+        sync: false
+
+databases:
+  - name: amana-db
+    plan: free

@@ -1,0 +1,5 @@
+mcp==2.4.1
+httpx==0.29.0
+pypdf==7.4.2
+anthropic[mcp]==2.25.0
+python-dotenv
