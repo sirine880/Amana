@@ -1,13 +1,20 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- amana/.venv/bin/python3
+cachedir: .pytest_cache
 rootdir: amana
 configfile: pytest.ini
 plugins: anyio-4.16.0
-collecting ... collected 4 items
+collecting ... collected 10 items
 
-tests_ux/test_journey.py::test_visitor_reads_the_register PASSED         [ 25%]
-tests_ux/test_journey.py::test_pages_fit_a_phone PASSED                  [ 50%]
-tests_ux/test_journey.py::test_full_story PASSED                         [ 75%]
+tests_ux/test_journey.py::test_visitor_reads_the_register PASSED         [ 10%]
+tests_ux/test_journey.py::test_visitor_follows_the_money PASSED          [ 20%]
+tests_ux/test_journey.py::test_visitor_checks_three_receipts PASSED      [ 30%]
+tests_ux/test_journey.py::test_visitor_chooses_a_role_with_the_keyboard PASSED [ 40%]
+tests_ux/test_journey.py::test_visitor_explores_a_campaign_and_takes_it_away PASSED [ 50%]
+tests_ux/test_journey.py::test_developers_page_answers_with_real_data PASSED [ 60%]
+tests_ux/test_journey.py::test_demo_character_fills_the_login_form PASSED [ 70%]
+tests_ux/test_journey.py::test_pages_fit_a_phone PASSED                  [ 80%]
+tests_ux/test_journey.py::test_full_story PASSED                         [ 90%]
 tests_ux/test_journey.py::test_api_documentation_opens PASSED            [100%]
 
-============================== 4 passed in 13.86s ==============================
+============================= 10 passed in 17.62s ==============================

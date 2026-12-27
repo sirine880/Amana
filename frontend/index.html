@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Amana</title>
+  <title>Amana: you gave, then what?</title>
   <meta name="description" content="Amana shows what happened to the money after a public donation appeal.">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
@@ -13,22 +13,97 @@
   <header id="top"></header>
   <main id="main">
     <section class="hero">
-      <h1>What happened to the money?</h1>
-      <p>Look up a donation appeal. See what was collected, what was spent, and which receipts prove it.</p>
-      <form id="search" role="search">
-        <label class="hidden" for="q">Campaign, organiser or code</label>
-        <input id="q" name="q" type="search" placeholder="Campaign, organiser or code">
-        <button>Search</button>
-      </form>
-    </section>
-    <section aria-labelledby="register">
-      <div class="heading">
-        <h2 id="register">Public register</h2>
-        <label>Show <select id="status"></select></label>
+      <div class="wrap">
+        <div>
+          <h1>You gave. Then&nbsp;what?</h1>
+          <p>An influencer shares a bank account and thousands of people send money. Amana is the page where you can see what came in, what it paid for, and the receipts.</p>
+          <div class="buttons">
+            <a class="button" href="#register">See the campaigns</a>
+            <a class="button plain" href="#follow">Follow 100 dinars</a>
+          </div>
+        </div>
+        <div class="scene">
+          <span class="dot" style="left: 8%; top: 1rem"></span>
+          <span class="dot" style="left: 6%; bottom: 3rem; width: 3.2rem"></span>
+          <div class="capsule"></div>
+          <img class="stack" src="/static/img/stack-6.svg" alt="">
+          <img class="lina" src="/static/img/sitting.svg" alt="Lina, a fictional influencer, sitting on a stack of coins">
+          <p class="bubble">You trusted me with it. Here are the receipts.</p>
+          <button class="toss" style="left: 2%; top: 46%" aria-label="Toss the gold coin"><img src="/static/img/coin-gold.svg" alt=""></button>
+          <button class="toss" style="right: 0; top: 40%; width: 4.4rem" aria-label="Toss the copper coin"><img src="/static/img/coin-copper.svg" alt=""></button>
+          <button class="toss" style="right: 5%; bottom: 8%; width: 3rem" aria-label="Toss the silver coin"><img src="/static/img/coin-silver.svg" alt=""></button>
+        </div>
       </div>
-      <p id="summary" class="quiet" aria-live="polite"></p>
-      <div id="list" class="rows"></div>
-      <nav id="pages" class="buttons" aria-label="Pages"></nav>
+    </section>
+
+    <section id="follow" class="band mint">
+      <div class="wrap">
+        <h2>Follow 100 dinars</h2>
+        <p class="lead">Press a pile of coins, or walk through it step by step.</p>
+        <div id="walk" class="walk"></div>
+      </div>
+    </section>
+
+    <section id="register" class="band" aria-labelledby="register-title">
+      <div class="wrap">
+        <div class="heading">
+          <div>
+            <h2 id="register-title">Look up an appeal</h2>
+            <p id="summary" class="quiet" aria-live="polite"></p>
+          </div>
+          <form id="search" class="search" role="search">
+            <label class="hidden" for="q">Campaign, organiser or code</label>
+            <input id="q" name="q" type="search" placeholder="Campaign, organiser or code">
+            <button>Search</button>
+          </form>
+        </div>
+        <div id="filters" class="chips" role="group" aria-label="Show campaigns by status"></div>
+        <div id="list" class="cards"></div>
+        <nav id="pages" class="buttons" aria-label="Pages"></nav>
+      </div>
+    </section>
+
+    <section id="check" class="band sky">
+      <div class="wrap">
+        <h2>Would you accept this receipt?</h2>
+        <p class="lead">Compare what the organiser wrote with the paper. Three receipts, all invented.</p>
+        <div id="game" class="game"></div>
+      </div>
+    </section>
+
+    <section id="who" class="band">
+      <div class="wrap">
+        <h2>Which one are you?</h2>
+        <div id="tabs" class="chips" role="tablist" aria-label="Which one are you?" style="margin-top: 1.25rem"></div>
+        <div id="panel" class="who" role="tabpanel" tabindex="0"></div>
+      </div>
+    </section>
+
+    <section id="promises" class="band sun">
+      <div class="wrap never">
+        <div>
+          <h2>Three things Amana will never do</h2>
+          <img src="/static/img/karim.svg" alt="" style="width: 19rem; margin-top: 2rem">
+        </div>
+        <dl>
+          <div><dt>Touch the money</dt><dd>There is no donate button here. People give through the bank, the post office or the association, as they already do. Amana only keeps the record.</dd></div>
+          <div><dt>Call someone a thief</dt><dd>A page says “Full proof not received by 12 December”. That is a fact with a date. The organiser can answer on the same page, and you make up your own mind.</dd></div>
+          <div><dt>Let a program decide</dt><dd>A small program compares each receipt with the declaration and points at differences. Accepting or refusing a receipt is always done by a person, and a refusal comes with a written reason.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="questions" class="band">
+      <div class="wrap questions">
+        <h2>Fair questions</h2>
+        <div>
+          <details><summary>An appeal is not on Amana. Is it a scam?</summary><p>Amana cannot tell you that. It only means the organiser has not registered it. You can send them the link and ask them to.</p></details>
+          <details><summary>Can an organiser quietly change the numbers later?</summary><p>After publication the goal, the dates and the beneficiary are locked. Corrections stay visible in the history, and each line of the history is tied to the line before it, so an altered line shows.</p></details>
+          <details><summary>What about the privacy of the people who are helped?</summary><p>A person is never named. The page says “A family after a house fire”, not who they are. The original receipt is seen only by the people who check it; the public sees a copy with the private details hidden.</p></details>
+          <details><summary>Could someone upload a false receipt?</summary><p>Yes, someone could try. Amana compares the amount, date, shop and receipt number, and notices a receipt used twice. A well-made false paper could still pass, so “proven” means a person accepted the document, and the public copy stays online for anyone to look at.</p></details>
+          <details><summary>Are these campaigns real?</summary><p>No. This is a student project. Every person, campaign, shop and receipt in the demo is invented.</p></details>
+        </div>
+      </div>
     </section>
   </main>
   <footer id="bottom"></footer>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For developers | Amana</title>
+  <meta name="description" content="A plain introduction to the Amana API, with questions you can try.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="top"></header>
+  <div class="page-head field-green">
+    <div class="wrap">
+      <div class="text">
+        <h1>Take the data with you</h1>
+        <p class="lead">This page is for people who build websites and tools. If you only want to see where the money went, <a href="/#register">look up a campaign</a> instead.</p>
+      </div>
+      <img class="picture" src="/static/img/dev.svg" alt="">
+    </div>
+  </div>
+  <main id="main" class="wrap">
+    <section>
+      <h2>Why would anyone need this?</h2>
+      <p>An API is a door for programs. A person opens a page, a program asks a question and gets the facts back. Everything on this website goes through the same door, so another site can show exactly what you see here.</p>
+      <dl class="uses">
+        <div><dt>A newsroom</dt><dd>shows the live status of an appeal inside its article, and it updates by itself.</dd></div>
+        <div><dt>An association</dt><dd>lists on its own site every campaign that names it as a partner.</dd></div>
+        <div><dt>An assistant</dt><dd>answers “did they prove it?” from the register. Amana’s own checking agent works this way.</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>Ask it something</h2>
+      <p>Press a question. Your browser sends it to the real API, now.</p>
+      <div id="try" class="try"></div>
+    </section>
+    <section>
+      <h2>Send something yourself</h2>
+      <p>Reading is open to everyone. To add or change data, a program first proves who it works for.</p>
+      <ol class="steps">
+        <li><div><h3>Get a token</h3>A token is a pass that works for 15 minutes.<pre id="s1"></pre></div></li>
+        <li><div><h3>Show it with each request</h3>Here, a new beneficiary is created.<pre id="s2"></pre></div></li>
+        <li><div><h3>Read the answer</h3>201 means created, 401 means no valid pass, 403 means the pass is valid but this is not your job, 409 means the money would not add up. Every error comes with a sentence that explains it.</div></li>
+      </ol>
+    </section>
+    <section>
+      <h2>All the endpoints</h2>
+      <p>The full reference lists each address, what it expects and what it returns. You can press “Try it out” there too.</p>
+      <div class="buttons"><a class="button" href="/docs">Open the API reference</a><a class="button plain" href="/openapi.json">OpenAPI file</a></div>
+    </section>
+  </main>
+  <footer id="bottom"></footer>
+  <noscript>This page needs JavaScript. The same data is available from the API at /docs.</noscript>
+  <script type="module" src="/static/js/developers.js"></script>
+</body>
+</html>

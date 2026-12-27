@@ -6,13 +6,14 @@ the organiser promises a date, declares what was collected and spent, and sends
 receipts. If proof has not arrived by that date, the page says so.
 
 Amana never receives or holds donations. A status describes documents and dates, not
-people. IT325 Web Services project.
+people. IT325 Web Services project. Online demo: https://amana-7e94.onrender.com
 
 | Part | Folder | Built with |
 |---|---|---|
 | REST API | `backend/` | Python, Flask, flask-smorest, SQLAlchemy, JWT |
 | Database | `backend/models.py` | PostgreSQL when hosted, SQLite on a laptop |
 | Web pages | `frontend/` | HTML, CSS and JavaScript, no framework |
+| Pictures | `frontend/img/` | Open Peeps characters (CC0) and drawings made for Amana, see [credits](frontend/img/CREDITS.md) |
 | MCP server | `mcp_server/` | 5 tools that call the API |
 | Background agent | `agent/` | An MCP client that reads new receipts |
 | Tests | `tests/`, `tests_ux/`, `postman/` | pytest, Playwright, Postman |
@@ -57,7 +58,8 @@ To start again from nothing, stop the server and delete `instance/amana.db`.
 - [docs/demo.md](docs/demo.md): what to show in the recording
 - [docs/results/](docs/results/): real test results and screenshots
 
-The interactive documentation is at `/docs` on a running server.
+On a running server, `/developers` explains the API in plain words with questions to try, and
+`/docs` is the full interactive reference.
 
 ## Test it
 

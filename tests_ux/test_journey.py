@@ -96,9 +96,10 @@ def test_visitor_reads_the_register(page, output):
     page.goto("/")
     expect(page.locator("#list article")).to_have_count(4)
     shot(page, output, "01-home")
-    page.get_by_label("Show").select_option("overdue")
+    page.get_by_role("button", name="Proof overdue").click()
     expect(page.locator("#list article")).to_have_count(1)
-    page.get_by_label("Show").select_option("")
+    page.get_by_role("button", name="All", exact=True).click()
+    expect(page.locator("#list article")).to_have_count(4)
     page.get_by_role("searchbox").fill("nothing like this")
     page.get_by_role("button", name="Search").click()
     expect(page.locator("#summary")).to_contain_text("Nothing found")
@@ -107,15 +108,95 @@ def test_visitor_reads_the_register(page, output):
     page.get_by_role("link", name="Furniture after a house fire").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Furniture after a house fire")
     expect(page.get_by_text("Full proof not received by")).to_be_visible()
+    page.get_by_text("How do we know nobody changed this list?").click()
     expect(page.get_by_text("the links are intact")).to_be_visible()
     shot(page, output, "02-overdue-campaign")
     page.goto("/c/NOTHING1")
     expect(page.get_by_role("heading", level=1)).to_have_text("No campaign has this code")
 
 
+def test_visitor_follows_the_money(page, output):
+    page.goto("/")
+    walk = page.locator("#walk")
+    for title in ("Your 100 dinars arrive", "Every purchase gets its own line", "A person looks at the paper"):
+        walk.get_by_role("button", name="Next step").click()
+        expect(walk.get_by_role("heading", name=title)).to_be_visible()
+    expect(walk.locator(".coins .proven")).to_have_count(10)
+    walk.get_by_role("button", name="What if the proof never comes?").click()
+    expect(walk.locator(".coins .empty")).to_have_count(3)
+    walk.get_by_role("button", name="Step 2: Collected").click()
+    expect(walk.get_by_role("heading", name="Your 100 dinars arrive")).to_be_visible()
+
+
+def test_visitor_checks_three_receipts(page, output):
+    page.goto("/")
+    game = page.locator("#game")
+    game.get_by_role("button", name="It matches").click()
+    expect(game.get_by_text("Yes!")).to_be_visible()
+    game.get_by_role("button", name="Next receipt").click()
+    game.get_by_role("button", name="It matches").click()  # wrong: the totals differ
+    expect(game.get_by_text("Look again.")).to_be_visible()
+    expect(game.locator(".differs")).to_have_count(2)
+    page.wait_for_load_state("networkidle")
+    page.locator("#check").screenshot(path=output / "11-receipt-game.png")
+    game.get_by_role("button", name="Next receipt").click()
+    game.get_by_role("button", name="Something is off").click()
+    game.get_by_role("button", name="See my result").click()
+    expect(game.get_by_text("2 out of 3")).to_be_visible()
+
+
+def test_visitor_chooses_a_role_with_the_keyboard(page):
+    page.goto("/")
+    page.get_by_role("tab", name="I gave money").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.get_by_role("tab", name="I share appeals")).to_be_focused()
+    expect(page.get_by_role("tabpanel")).to_contain_text("Lina")
+
+
+def test_visitor_explores_a_campaign_and_takes_it_away(page, output):
+    page.goto("/c/HSPTAX37")
+    page.get_by_role("button", name="Spent, not proven yet").click()
+    expect(page.locator(".ticket")).to_have_count(2)
+    expect(page.locator(".coins .off.proven").first).to_be_visible()
+    page.get_by_role("button", name="Not explained yet").click()
+    expect(page.get_by_text("450 TND came in, and the organiser has not said yet")).to_be_visible()
+    page.get_by_role("button", name="Show all 10 events").click()
+    expect(page.locator(".history li")).to_have_count(10)
+    with page.expect_download() as calendar:
+        page.get_by_role("button", name="Add the proof date to my calendar").click()
+    text = Path(calendar.value.path()).read_text()
+    assert f"DTSTART;VALUE=DATE:{today() + timedelta(days=25):%Y%m%d}" in text
+    with page.expect_download() as story:
+        page.get_by_role("button", name="Picture for a story").click()
+    story.value.save_as(output / "12-story-picture.png")
+    assert (output / "12-story-picture.png").read_bytes()[16:24] == (1080).to_bytes(4) + (1920).to_bytes(4)
+
+
+def test_developers_page_answers_with_real_data(page, output):
+    page.goto("/")
+    page.get_by_role("navigation", name="Main").get_by_role("link", name="For developers").click()
+    expect(page.get_by_text("in 4 campaigns")).to_be_visible()
+    page.get_by_role("button", name="Has anyone altered the history?").click()
+    expect(page.get_by_text("No. All 10 lines are still linked.")).to_be_visible()
+    shot(page, output, "13-developers")
+    page.get_by_role("button", name="What happens if I ask for private data?").click()
+    expect(page.get_by_text("Status 401")).to_be_visible()
+
+
+def test_demo_character_fills_the_login_form(page, output):
+    page.goto("/account")
+    page.get_by_role("button", name="Mourad checks receipts").click()
+    expect(page.get_by_label("Email")).to_have_value("verifier@example.com")
+    shot(page, output, "14-login")
+    page.keyboard.type(PASSWORD)
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/workspace")
+    expect(page.get_by_role("heading", name="Receipts to review")).to_be_visible()
+
+
 def test_pages_fit_a_phone(page, output):
     page.set_viewport_size(PHONE)
-    for name, path in [("home", "/"), ("campaign", "/c/HSPTAX37"), ("login", "/account")]:
+    for name, path in [("home", "/"), ("campaign", "/c/HSPTAX37"), ("login", "/account"), ("developers", "/developers")]:
         page.goto(path)
         page.wait_for_load_state("networkidle")
         width = page.evaluate("document.documentElement.scrollWidth")
@@ -168,7 +249,7 @@ def test_full_story(page, site, output, tmp_path):
     page.get_by_text("Declare money collected").click()
     page.get_by_label("Amount in TND").first.fill("500")
     page.get_by_role("button", name="Declare", exact=True).first.click()
-    expect(page.get_by_role("heading", name="500 TND")).to_be_visible()
+    expect(page.get_by_role("heading", name="500 TND", exact=True)).to_be_visible()
     page.get_by_text("Declare an expense").click()
     page.get_by_label("What was bought").fill("Six shelves")
     page.get_by_label("Vendor").fill("Menuiserie Demo")

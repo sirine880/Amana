@@ -28,6 +28,8 @@
 - `backend/routes/beneficiaries.py`: the simplest complete CRUD. **Start here.**
 - `backend/services.py`: the rules (login, totals, status, history, comparison).
 - `frontend/js/api.js`: every call from the pages to the API.
+- `frontend/js/home.js`: the four steps, the receipt game and the register on the home page.
+- `frontend/js/campaign.js`: the coins (each one is 1/50 of the money), the calendar file and the story picture.
 
 ## Questions to prepare
 

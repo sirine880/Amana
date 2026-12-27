@@ -28,6 +28,11 @@ def workspace():
     return current_app.send_static_file("workspace.html")
 
 
+@pages.get("/developers")
+def developers():
+    return current_app.send_static_file("developers.html")
+
+
 @pages.get("/health")
 def health():
     db.session.execute(text("SELECT 1"))

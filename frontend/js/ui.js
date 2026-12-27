@@ -60,39 +60,92 @@ export function statusText(campaign) {
   return h("span", { class: `status ${campaign.status}` }, facts[campaign.status]);
 }
 
-export function moneyBar(campaign, large = false) {
-  const { collected_millimes: collected, proven_millimes: proven, spent_millimes: spent } = campaign.totals;
-  const part = (amount) => `${collected ? (100 * amount) / collected : 0}%`;
-  const bar = h(
-    "div",
-    {
-      class: `bar ${campaign.status} ${large ? "large" : ""}`,
-      role: "img",
-      "aria-label": `${tnd(collected)} collected, ${tnd(proven)} proven, ${tnd(spent - proven)} spent without accepted proof`,
-    },
-    h("i", { class: "proven" }),
-    h("i", { class: "spent" }),
-  );
-  bar.children[0].style.width = part(proven);
-  bar.children[1].style.width = part(spent - proven);
-  return bar;
+export const picture = (name, options = {}) => h("img", { src: `/static/img/${name}.svg`, alt: "", ...options });
+
+/** Something a character says. */
+export const bubble = (text, options = {}) => h("p", { class: "bubble", ...options }, text);
+
+export const voice = (name, text) => h("div", { class: "voice" }, picture(name), h("p", { class: "bubble side" }, text));
+
+/** Only the invented people of the demo have a drawn face. Others get their initial. */
+const FACES = { "Lina Demo": "lina", "Karim Demo": "karimhappy", "Association Yasmine (demo)": "yasmine", "Demo Verifier": "mourad", "Newcomer Demo": "sami" };
+export const face = (name) => h("span", { class: "face", "aria-hidden": "true" }, FACES[name] ? picture(FACES[name]) : name[0]);
+
+/** Share `count` coins between proven, spent and unexplained money. A small amount still gets a coin. */
+export function shareCoins({ collected_millimes: collected, proven_millimes: proven, spent_millimes: spent }, count) {
+  if (!collected) return { proven: 0, spent: 0, empty: count };
+  const amounts = { proven, spent: spent - proven, empty: collected - spent };
+  const result = {};
+  for (const [name, amount] of Object.entries(amounts)) {
+    result[name] = amount ? Math.max(1, Math.round((count * amount) / collected)) : 0;
+  }
+  const largest = Object.keys(result).reduce((a, b) => (result[a] >= result[b] ? a : b));
+  result[largest] += count - result.proven - result.spent - result.empty;
+  return result;
 }
 
-export const campaignRow = (campaign, href) =>
+export function coins(totals, count, large = false) {
+  const { collected_millimes: collected, proven_millimes: proven, spent_millimes: spent } = totals;
+  return h(
+    "div",
+    {
+      class: `coins ${large ? "large" : ""}`,
+      role: "img",
+      "aria-label": `${tnd(collected)} collected, ${tnd(proven)} proven, ${tnd(spent - proven)} spent without accepted proof, ${tnd(collected - spent)} not explained yet`,
+    },
+    Object.entries(shareCoins(totals, count)).flatMap(([name, n]) => Array.from({ length: n }, () => h("i", { class: name }))),
+  );
+}
+
+export const campaignCard = (campaign, href) =>
   h(
     "article",
-    {},
-    h("div", { class: "row-top" }, h("h3", {}, h("a", { href }, campaign.title)), statusText(campaign)),
-    h("div", { class: "quiet" }, `${campaign.organiser.display_name}, for ${campaign.beneficiary.public_label}`),
-    moneyBar(campaign),
+    { class: "card" },
+    h("div", { class: `picture ${campaign.beneficiary.kind}` }, picture(`kind-${campaign.beneficiary.kind}`)),
     h(
       "div",
-      { class: "quiet" },
-      campaign.totals.collected_millimes
-        ? `${tnd(campaign.totals.proven_millimes)} proven of ${tnd(campaign.totals.collected_millimes)} collected`
-        : "No money declared yet",
+      { class: "text" },
+      h("h3", {}, h("a", { href }, campaign.title)),
+      h("p", { class: "quiet" }, `Shared by ${campaign.organiser.display_name}`),
+      coins(campaign.totals, 10),
+      h(
+        "p",
+        {},
+        campaign.totals.collected_millimes
+          ? `${tnd(campaign.totals.proven_millimes)} proven of ${tnd(campaign.totals.collected_millimes)}`
+          : "No money declared yet",
+      ),
+      h("p", {}, statusText(campaign)),
     ),
   );
+
+/** A short message at the bottom of the screen, for something that worked. */
+export function toast(text) {
+  document.querySelector(".toast")?.remove();
+  const element = h("div", { class: "toast", role: "status" }, picture("coin-gold"), text);
+  document.body.append(element);
+  setTimeout(() => element.remove(), 5000);
+}
+
+/** A handful of coins, for the moments worth celebrating. */
+export function celebrate(text) {
+  toast(text);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let n = 0; n < 16; n++) {
+    const coin = picture(["coin-gold", "coin-copper", "coin-silver"][n % 3], { class: "burst" });
+    coin.style.setProperty("--x", `${Math.random() * 70 - 35}vw`);
+    coin.style.setProperty("--y", `${-10 - Math.random() * 35}vh`);
+    coin.addEventListener("animationend", () => coin.remove());
+    document.body.append(coin);
+  }
+}
+
+/** Let the visitor keep a file made in the browser. */
+export function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  h("a", { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
 
 export const notice = (message, bad = false) =>
   h("p", { class: `notice ${bad ? "bad" : ""}`, role: bad ? "alert" : "status" }, message);
@@ -204,28 +257,38 @@ export function form(fields, submitLabel, onSubmit) {
 }
 
 export async function frame() {
+  const link = (href, label) => h("a", { href, "aria-current": location.pathname === href && "page" }, label);
   show(
     document.getElementById("top"),
-    h("a", { class: "brand", href: "/" }, h("img", { src: "/static/icon.svg", alt: "" }), "Amana"),
     h(
-      "nav",
-      { "aria-label": "Main" },
-      h("a", { href: "/" }, "Register"),
-      h("a", { href: "/docs" }, "API"),
-      loggedIn()
-        ? [
-            h("a", { href: "/workspace" }, "Workspace"),
-            h("button", { class: "link", onclick: () => (logOut(), location.assign("/")) }, "Log out"),
-          ]
-        : h("a", { href: "/account" }, "Log in"),
+      "div",
+      { class: "wrap" },
+      h("a", { class: "brand", href: "/" }, h("img", { src: "/static/icon.svg", alt: "" }), "Amana"),
+      h(
+        "nav",
+        { "aria-label": "Main" },
+        link("/#register", "Campaigns"),
+        link("/#follow", "How it works"),
+        link("/developers", "For developers"),
+        loggedIn()
+          ? [link("/workspace", "Workspace"), h("button", { class: "link", onclick: () => (logOut(), location.assign("/")) }, "Log out")]
+          : h("a", { class: "button", href: "/account" }, "Log in"),
+      ),
     ),
   );
   show(
     document.getElementById("bottom"),
-    "Amana never receives or holds donations. A status describes documents and dates, not people.",
+    h(
+      "div",
+      { class: "wrap" },
+      h("div", {}, h("strong", {}, "Amana means something entrusted to you."), h("p", {}, "Amana never receives or holds donations. A status describes documents and dates, not people.")),
+      h("ul", {}, h("li", {}, h("a", { href: "/#register" }, "Look up a campaign")), h("li", {}, h("a", { href: "/account#new" }, "Register your appeal")), h("li", {}, h("a", { href: "/developers" }, "For developers"))),
+      h("p", { class: "credits" }, "Characters made with ", h("a", { href: "https://www.openpeeps.com", rel: "noopener" }, "Open Peeps"), " by Pablo Stanley (CC0). Coins and small scenes drawn for Amana."),
+    ),
   );
   const health = await fetch("/health").then((answer) => answer.json()).catch(() => ({}));
   if (health.demo) {
     document.body.prepend(h("div", { class: "demo" }, "Demo: every person, campaign and receipt here is fictional."));
   }
+  return health;
 }

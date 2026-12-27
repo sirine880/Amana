@@ -27,4 +27,5 @@ a `.me` domain (Namecheap) or a `.tech` domain. In Render, open the service, the
 and *Custom Domains*, and follow the DNS instructions. Then add the environment variable
 `PUBLIC_URL` (for example `https://your-domain.me`) so the QR codes use that address.
 
-This file was prepared without a Render account: `render.yaml` has not been deployed yet.
+The demo is online at https://amana-7e94.onrender.com, created with these steps. Each change to the
+repository starts a new deployment.

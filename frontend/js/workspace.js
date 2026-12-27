@@ -1,7 +1,7 @@
 // The logged-in area. The part after # chooses the screen.
 
 import { api, loggedIn } from "./api.js";
-import { action, campaignRow, day, form, frame, h, moneyBar, notice, show, statusText, tnd, words } from "./ui.js";
+import { action, bubble, campaignCard, celebrate, coins, day, face, form, frame, h, notice, picture, show, statusText, tnd, toast, words } from "./ui.js";
 
 const main = document.getElementById("main");
 let me;
@@ -22,18 +22,20 @@ function tabs(items) {
 // --- Organiser and association --------------------------------------------------
 
 const memberTabs = () =>
-  tabs([["#", "Campaigns"], ...(me.role === "influencer" ? [["#new", "New campaign"], ["#beneficiaries", "Beneficiaries"]] : [])]);
+  tabs([["#", "My campaigns"], ...(me.role === "influencer" ? [["#new", "New campaign"], ["#beneficiaries", "Beneficiaries"]] : [])]);
 
 async function campaigns() {
   const found = await api.get("/campaigns?mine=true&page_size=100");
   show(
     main,
-    h("h1", {}, `Hello, ${me.display_name}`),
+    h("h1", { class: "by" }, face(me.display_name), `Hello, ${me.display_name}`),
     memberTabs(),
     !me.approved && notice("A verifier still has to approve your account. Until then you can prepare drafts, but not publish or confirm."),
     found.items.length
-      ? h("div", { class: "rows" }, found.items.map((campaign) => campaignRow(campaign, `#c/${campaign.code}`)))
-      : h("p", {}, me.role === "influencer" ? "No campaign yet. Start with “New campaign”." : "No campaign names your association as its partner yet."),
+      ? h("div", { class: "cards" }, found.items.map((campaign) => campaignCard(campaign, `#c/${campaign.code}`)))
+      : me.role === "influencer"
+        ? h("div", { class: "empty-state" }, bubble("Nothing here yet. Shall we begin?"), picture("lina"), h("p", {}, "First say who the money is for, then write the promise."), h("a", { class: "button", href: "#beneficiaries" }, "Start with the beneficiary"))
+        : h("div", { class: "empty-state" }, picture("bike"), h("p", {}, "No campaign names your association as its partner yet.")),
   );
 }
 
@@ -134,7 +136,7 @@ function collectionList(campaign, collections, reload) {
           { class: "buttons" },
           line.voided_at ? "Cancelled" : line.confirmed_at ? "Confirmed by the association" : "Not confirmed",
           !line.voided_at && !line.confirmed_at && me.role === "association" &&
-            action("We received this", async () => (await api.put(`/collections/${line.id}/confirmation`), reload())),
+            action("We received this", async () => (await api.put(`/collections/${line.id}/confirmation`), toast("Confirmed. Donors can see it now."), reload())),
           !line.voided_at && !line.confirmed_at && me.role === "influencer" &&
             action("Cancel this line", async () => (await api.delete(`/collections/${line.id}`), reload()), { class: "plain" }),
         ),
@@ -184,6 +186,7 @@ async function expenseItem(expense, reload) {
             body.append("file", file);
             if (public_file) body.append("public_file", public_file);
             await api.post(`/expenses/${expense.id}/receipts`, body);
+            toast("Receipt sent. A verifier will read it.");
             await reload();
           },
         ),
@@ -193,13 +196,37 @@ async function expenseItem(expense, reload) {
   );
 }
 
+/** The one thing to do now, said by a character. */
+function nextStep(campaign, collections, expenses) {
+  const owner = campaign.organiser.id === me.id;
+  const { collected_millimes: collected, spent_millimes: spent } = campaign.totals;
+  const live = expenses.filter((expense) => !expense.voided_at);
+  const last = (expense) => expense.receipts.at(-1)?.state;
+  const missing = live.filter((expense) => !last(expense) || last(expense) === "rejected");
+  const waiting = live.filter((expense) => last(expense) === "pending");
+  const unconfirmed = collections.filter((line) => !line.voided_at && !line.confirmed_at);
+  const say = (who, title, text) => h("div", { class: "next" }, picture(who), h("div", {}, h("h2", {}, title), h("p", {}, text)));
+
+  if (campaign.status === "draft") return say("lina", "Read it once more, then publish", "Publishing is final: the goal, dates, beneficiary and donation channel are then locked, and the campaign can no longer be deleted.");
+  if (campaign.status === "complete") return say("karimhappy", "All done!", "Every dinar has a receipt that was accepted. Share the public page, your donors will like it.");
+  if (!owner) {
+    return unconfirmed.length
+      ? say("yasmine", "Did this money reach you?", `${unconfirmed.length} amount${unconfirmed.length > 1 ? "s" : ""} to compare with your bank statement.`)
+      : say("yasmine", "Nothing to confirm", "You have confirmed every amount declared so far.");
+  }
+  if (!collected) return say("lina", "Say how much came in", "Declare each amount when it arrives. You can write 0 if nobody gave.");
+  if (missing.length) return say("karim", missing.length > 1 ? `${missing.length} purchases need a receipt` : "One purchase needs a receipt", `Start with “${missing[0].description}”. A clear photo is enough.`);
+  if (collected > spent) return say("lina", `${tnd(collected - spent)} still to explain`, "Add each purchase as you make it, while the receipt is still in your pocket.");
+  return say("mourad", "Now it is my turn", `${waiting.length} receipt${waiting.length > 1 ? "s are" : " is"} waiting for a verifier. You have nothing to do.`);
+}
+
 async function manage(code) {
   const reload = () => manage(code);
   const path = `/campaigns/${code}`;
   const [campaign, collections, expenses] = await Promise.all([api.get(path), api.get(`${path}/collections`), api.get(`${path}/expenses`)]);
   const owner = campaign.organiser.id === me.id;
   const items = await Promise.all(expenses.map((expense) => expenseItem(expense, reload)));
-  const top = [h("h1", {}, campaign.title), memberTabs(), h("p", {}, statusText(campaign))];
+  const top = [h("h1", {}, campaign.title), memberTabs(), h("p", {}, statusText(campaign)), nextStep(campaign, collections, expenses)];
 
   if (campaign.status === "draft") {
     const editor = owner && (await campaignForm(campaign));
@@ -210,10 +237,9 @@ async function manage(code) {
         h(
           "div",
           { class: "buttons" },
-          action("Publish", async () => (await api.put(`${path}/publication`), reload())),
+          action("Publish", async () => (await api.put(`${path}/publication`), celebrate("Published. Your promise is public now."), reload())),
           action("Delete draft", async () => (await api.delete(path), (location.hash = "")), { class: "plain" }),
         ),
-      owner && h("p", { class: "quiet" }, "Publishing is final: the goal, dates, beneficiary and donation channel are then locked, and the campaign can no longer be deleted."),
       editor,
     );
     return;
@@ -223,7 +249,7 @@ async function manage(code) {
   show(
     main,
     top,
-    moneyBar(campaign, true),
+    coins(campaign.totals, 40, true),
     h("p", {}, `${tnd(campaign.totals.collected_millimes)} collected, ${tnd(campaign.totals.proven_millimes)} proven, ${tnd(left)} left to declare.`),
     h("div", { class: "buttons" }, h("a", { class: "button plain", href: `/c/${code}` }, "Public page"), h("a", { class: "button plain", href: `/api/v1${path}/qr`, download: `amana-${code}.svg` }, "Download QR code")),
     section(
@@ -275,7 +301,7 @@ function checkResult(check) {
 async function reviewItem(receipt) {
   const url = await api.file(`/receipts/${receipt.id}/file`);
   const preview = receipt.file_type === "application/pdf"
-    ? h("iframe", { class: "preview", src: url, title: "Receipt" })
+    ? h("iframe", { class: "preview", src: `${url}#toolbar=0&navpanes=0&view=FitH`, title: "Receipt" })
     : h("img", { class: "preview", src: url, alt: "Receipt" });
   const { expense, campaign } = receipt;
   return h(
@@ -296,7 +322,12 @@ async function reviewItem(receipt) {
           { name: "note", label: "Public note", type: "textarea", optional: true, wide: true, help: "Needed when you do not accept. State what is missing, without judging the person." },
         ],
         "Record decision",
-        async (values) => (await api.put(`/receipts/${receipt.id}/review`, values), receipts()),
+        async (values) => {
+          await api.put(`/receipts/${receipt.id}/review`, values);
+          if (values.decision === "accepted") celebrate(`${tnd(expense.amount_millimes)} proven.`);
+          else toast("Recorded. The organiser can read your reason.");
+          await receipts();
+        },
       ),
     ),
   );
@@ -305,7 +336,7 @@ async function reviewItem(receipt) {
 async function receipts() {
   const waiting = await api.get("/receipts?state=pending");
   const items = await Promise.all(waiting.map(reviewItem));
-  show(main, h("h1", {}, "Receipts to review"), verifierTabs(), items.length ? h("div", { class: "rows" }, items) : h("p", {}, "Nothing is waiting."));
+  show(main, h("h1", {}, "Receipts to review"), verifierTabs(), items.length ? h("div", { class: "rows" }, items) : h("div", { class: "empty-state" }, bubble("No papers left. Time for a coffee."), picture("mourad")));
 }
 
 async function accounts() {
@@ -323,7 +354,7 @@ async function accounts() {
         return h(
           "div",
           { class: "row-top" },
-          h("div", {}, h("h3", {}, user.display_name), h("span", { class: "quiet" }, `${words(user.role)}, ${user.email} `), user.public_profile_url && h("a", { href: user.public_profile_url, rel: "noopener nofollow", target: "_blank" }, "Profile")),
+          h("div", { class: "by" }, face(user.display_name), h("div", {}, h("h3", {}, user.display_name), h("span", { class: "quiet" }, `${words(user.role)}, ${user.email} `), user.public_profile_url && h("a", { href: user.public_profile_url, rel: "noopener nofollow", target: "_blank" }, "Profile"))),
           user.approved
             ? action("Withdraw approval", async () => (await api.delete(path), accounts()), { class: "plain" })
             : action("Approve", async () => (await api.put(path), accounts())),
